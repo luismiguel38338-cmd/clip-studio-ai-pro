@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: clip-studio-motor
+    runtime: docker
+    plan: free
+    dockerfilePath: ./motor/Dockerfile
+    dockerContext: ./motor
