@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CLIP STUDIO AI PRO — LM Produce</title>
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23d90416'/><text x='50' y='68' font-size='52' text-anchor='middle'>✂️</text></svg>">
+<style>
+@font-face{font-family:'Oswald';src:url('Oswald-SemiBold.ttf') format('truetype');font-weight:600}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#050505;color:#f5f5f5;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:0 14px calc(28px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:22px 0 6px}
+.logo{font-family:'Oswald',sans-serif;font-size:34px;letter-spacing:1px;line-height:1.05}
+.logo .rojo{color:#ff2222}
+.logo .pro{background:#ff2222;color:#fff;padding:1px 8px;border-radius:6px;font-size:22px;vertical-align:middle}
+.sub{color:#bdbdbd;font-size:14px;margin-top:6px}
+.sub b{color:#ff4444}
+.tabs{display:flex;gap:8px;margin:18px 0 14px;background:#141414;border:1px solid #2a2a2a;border-radius:14px;padding:6px}
+.tabs button{flex:1;min-height:52px;border:0;border-radius:10px;background:transparent;color:#cfcfcf;font-size:16px;font-weight:700;cursor:pointer}
+.tabs button.activa{background:#d90416;color:#fff}
+.panel{background:#101010;border:1px solid #262626;border-radius:18px;padding:16px;margin-bottom:16px}
+.panel h2{margin:0 0 4px;font-size:19px}
+.panel p.ayuda{margin:0 0 14px;color:#a8a8a8;font-size:14px;line-height:1.45}
+label.campo{display:block;font-size:14px;font-weight:700;color:#e8e8e8;margin:14px 0 6px}
+input[type=text],input[type=url],input[type=number]{width:100%;min-height:54px;background:#1a1a1a;border:1.5px solid #333;border-radius:12px;color:#fff;font-size:17px;padding:10px 14px;outline:none}
+input:focus{border-color:#ff2222}
+.fila{display:flex;gap:10px}.fila>div{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{min-height:48px;padding:8px 16px;border-radius:999px;border:1.5px solid #3a3a3a;background:#1a1a1a;color:#eee;font-size:15px;font-weight:700;cursor:pointer}
+.chip.activa{background:#d90416;border-color:#d90416;color:#fff}
+.btn-grande{width:100%;min-height:62px;margin-top:20px;border:0;border-radius:14px;background:linear-gradient(180deg,#ff2a2a,#c40010);color:#fff;font-size:20px;font-weight:900;letter-spacing:.5px;cursor:pointer;box-shadow:0 6px 22px rgba(255,20,20,.35)}
+.btn-grande:disabled{opacity:.45;box-shadow:none}
+.btn-sec{width:100%;min-height:54px;margin-top:10px;border:1.5px solid #3a3a3a;border-radius:12px;background:#1c1c1c;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.progreso{height:14px;background:#222;border-radius:999px;overflow:hidden;margin-top:14px;display:none}
+.progreso>div{height:100%;width:0%;background:linear-gradient(90deg,#ff2222,#ff7a00);transition:width .3s}
+.estado{margin-top:10px;font-size:15px;color:#d8d8d8;min-height:20px;line-height:1.45}
+.error{display:none;margin-top:12px;background:#2b0608;border:1.5px solid #ff2222;color:#ffb3b3;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.5}
+.resultado{display:none;margin-top:16px}
+.resultado video{width:100%;max-height:55vh;background:#000;border-radius:14px;border:1px solid #2c2c2c}
+.resultado .info{color:#bdbdbd;font-size:14px;margin-top:8px}
+a.descarga{display:block;text-align:center;text-decoration:none;width:100%;min-height:58px;line-height:58px;margin-top:12px;border-radius:14px;background:#0f9d43;color:#fff;font-size:18px;font-weight:900}
+.zona-subir{display:block;border:2px dashed #444;border-radius:16px;padding:30px 16px;text-align:center;cursor:pointer;background:#141414}
+.zona-subir .icono{font-size:44px}
+.zona-subir .t{font-size:18px;font-weight:800;margin-top:8px}
+.zona-subir .s{color:#a8a8a8;font-size:14px;margin-top:4px}
+#previewBox{position:relative;margin:0 auto;background:#000;border-radius:14px;overflow:hidden;border:1px solid #2c2c2c;container-type:inline-size}
+#previewBox video{position:absolute;inset:0;width:100%;height:100%}
+#bgVideo{display:none;filter:blur(22px) brightness(.75);transform:scale(1.15);object-fit:cover}
+#mainVideo{object-fit:cover}
+#overlayText{position:absolute;left:4%;right:4%;text-align:center;font-family:'Oswald',sans-serif;font-weight:600;line-height:1.15;pointer-events:none;text-shadow:2px 2px 0 rgba(0,0,0,.85),-1px -1px 0 rgba(0,0,0,.85),1px -1px 0 rgba(0,0,0,.85),-1px 1px 0 rgba(0,0,0,.85);word-wrap:break-word}
+.controles-video{display:flex;align-items:center;gap:10px;margin-top:12px}
+.controles-video button{min-width:56px;min-height:52px;border-radius:12px;border:0;background:#d90416;color:#fff;font-size:20px;cursor:pointer}
+.controles-video .tiempo{font-size:14px;color:#cfcfcf;white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:#ff2222;cursor:pointer}
+.recorte-fila{display:flex;align-items:center;gap:10px}
+.recorte-fila input[type=range]{flex:1}
+.recorte-fila input[type=number]{width:84px;min-height:48px;text-align:center;padding:6px}
+.swatch{width:48px;height:48px;border-radius:50%;border:3px solid #3a3a3a;cursor:pointer;padding:0}
+.swatch.activa{border-color:#ff2222;transform:scale(1.1)}
+.oculto{display:none!important}
+footer{text-align:center;color:#666;font-size:13px;padding:8px 0 4px}
+footer b{color:#999}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">CLIP <span class="rojo">STUDIO</span> AI <span class="pro">PRO</span></div>
+  <div class="sub">Saca clips editados de enlaces y de tu teléfono · <b>LM Produce</b></div>
+</header>
+
+<nav class="tabs">
+  <button id="tabEnlace" class="activa" type="button">🔗 Pegar enlace</button>
+  <button id="tabTelefono" type="button">📱 Desde mi teléfono</button>
+</nav>
+
+<!-- ============ PESTAÑA 1: PEGAR ENLACE ============ -->
+<section id="secEnlace" class="panel">
+  <h2>Sacar clip de un enlace</h2>
+  <p class="ayuda">Pega el enlace de un video de <b>YouTube</b> o de una <b>transmisión en vivo</b>, elige el pedazo y el título, y el programa te entrega el clip ya editado.</p>
+
+  <label class="campo" for="lkUrl">Enlace del video o del LIVE</label>
+  <input id="lkUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off">
+
+  <div class="fila">
+    <div>
+      <label class="campo" for="lkStart">Desde (min:seg)</label>
+      <input id="lkStart" type="text" inputmode="numeric" placeholder="0:10" autocomplete="off">
+    </div>
+    <div>
+      <label class="campo" for="lkEnd">Hasta (min:seg)</label>
+      <input id="lkEnd" type="text" inputmode="numeric" placeholder="0:40" autocomplete="off">
+    </div>
+  </div>
+  <label class="campo" for="lkDur">…o duración del clip en segundos (si dejas «Hasta» vacío)</label>
+  <input id="lkDur" type="number" inputmode="numeric" min="1" max="600" placeholder="30">
+
+  <label class="campo" for="lkTitle">Título que llevará el clip</label>
+  <input id="lkTitle" type="text" maxlength="80" placeholder="Ej.: ¡EL GOLAZO DEL PARTIDO!" autocomplete="off">
+
+  <label class="campo">Formato</label>
+  <div class="chips" id="lkFormat">
+    <button type="button" class="chip activa" data-v="vertical">📱 Vertical 9:16</button>
+    <button type="button" class="chip" data-v="cuadrado">⬛ Cuadrado 1:1</button>
+    <button type="button" class="chip" data-v="original">🖥️ Original</button>
+  </div>
+
+  <button id="lkBtn" class="btn-grande" type="button">✂️ SACAR CLIP</button>
+  <div class="progreso" id="lkProgWrap"><div id="lkProgBar"></div></div>
+  <div class="estado" id="lkStatus"></div>
+  <div class="error" id="lkError"></div>
+
+  <div class="resultado" id="lkResult">
+    <video id="lkResultVideo" controls playsinline></video>
+    <a id="lkDownload" class="descarga" download="clip-studio.mp4">⬇️ DESCARGAR CLIP</a>
+    <button id="lkShare" class="btn-sec oculto" type="button">📤 Compartir clip</button>
+  </div>
+</section>
+
+<!-- ============ PESTAÑA 2: DESDE MI TELÉFONO ============ -->
+<section id="secTelefono" class="panel oculto">
+  <h2>Editar un video de tu teléfono</h2>
+  <p class="ayuda">Elige un video guardado en tu teléfono, recórtalo, ponle formato y título, y expórtalo. Todo se procesa <b>en tu propio teléfono</b>, sin subir nada a internet.</p>
+
+  <label class="zona-subir" id="dropZone" for="fileInput">
+    <div class="icono">🎬</div>
+    <div class="t">Toca para elegir un video</div>
+    <div class="s">De tu galería o archivos</div>
+  </label>
+  <input id="fileInput" type="file" accept="video/*" class="oculto">
+
+  <div id="editor" class="oculto">
+    <div id="previewBox">
+      <video id="bgVideo" muted playsinline loop></video>
+      <video id="mainVideo" playsinline loop></video>
+      <div id="overlayText"></div>
+    </div>
+    <div class="controles-video">
+      <button id="playBtn" type="button">▶️</button>
+      <span class="tiempo" id="timeLabel">0.0 / 0.0 s</span>
+      <input id="seekRange" type="range" min="0" max="0" step="0.1" value="0">
+    </div>
+
+    <label class="campo">✂️ Recorte — inicio (segundos)</label>
+    <div class="recorte-fila">
+      <input id="trimStartRange" type="range" min="0" max="0" step="0.1" value="0">
+      <input id="trimStartNum" type="number" min="0" step="0.1" value="0">
+    </div>
+    <label class="campo">✂️ Recorte — fin (segundos)</label>
+    <div class="recorte-fila">
+      <input id="trimEndRange" type="range" min="0" max="0" step="0.1" value="0">
+      <input id="trimEndNum" type="number" min="0" step="0.1" value="0">
+    </div>
+    <div class="estado" id="clipDurLabel"></div>
+    <button id="playSegmentBtn" class="btn-sec" type="button">▶️ Ver solo el recorte</button>
+
+    <label class="campo">Formato</label>
+    <div class="chips" id="phFormat">
+      <button type="button" class="chip activa" data-v="vertical">📱 Vertical 9:16</button>
+      <button type="button" class="chip" data-v="blur">🌫️ Vertical con fondo borroso</button>
+      <button type="button" class="chip" data-v="cuadrado">⬛ Cuadrado 1:1</button>
+      <button type="button" class="chip" data-v="original">🖥️ Original</button>
+    </div>
+
+    <label class="campo" for="textInput">Título / subtítulo en el clip</label>
+    <input id="textInput" type="text" maxlength="80" placeholder="Escribe el texto que llevará el clip" autocomplete="off">
+    <label class="campo">Posición del texto</label>
+    <div class="chips" id="textPos">
+      <button type="button" class="chip" data-v="top">⬆️ Arriba</button>
+      <button type="button" class="chip activa" data-v="bottom">⬇️ Abajo</button>
+    </div>
+    <label class="campo">Tamaño del texto</label>
+    <div class="chips" id="textSize">
+      <button type="button" class="chip" data-v="s">Pequeño</button>
+      <button type="button" class="chip activa" data-v="m">Mediano</button>
+      <button type="button" class="chip" data-v="l">Grande</button>
+    </div>
+    <label class="campo">Color del texto</label>
+    <div class="chips" id="textColor">
+      <button type="button" class="swatch activa" data-v="white" style="background:#ffffff" aria-label="Blanco"></button>
+      <button type="button" class="swatch" data-v="yellow" style="background:#ffd400" aria-label="Amarillo"></button>
+      <button type="button" class="swatch" data-v="#ff3333" style="background:#ff2222" aria-label="Rojo"></button>
+      <button type="button" class="swatch" data-v="black" style="background:#000000" aria-label="Negro"></button>
+    </div>
+
+    <label class="campo">Velocidad</label>
+    <div class="chips" id="speedChips">
+      <button type="button" class="chip" data-v="0.5">0.5x</button>
+      <button type="button" class="chip activa" data-v="1">1x</button>
+      <button type="button" class="chip" data-v="1.5">1.5x</button>
+      <button type="button" class="chip" data-v="2">2x</button>
+    </div>
+
+    <button id="exportBtn" class="btn-grande" type="button">🎬 EXPORTAR CLIP MP4</button>
+    <div class="progreso" id="expProgWrap"><div id="expProgBar"></div></div>
+    <div class="estado" id="expStatus"></div>
+    <div class="error" id="expError"></div>
+
+    <div class="resultado" id="expResult">
+      <video id="resVideo" controls playsinline></video>
+      <div class="info" id="resInfo"></div>
+      <a id="resDownload" class="descarga" download="clip-studio.mp4">⬇️ DESCARGAR CLIP</a>
+      <button id="resShare" class="btn-sec oculto" type="button">📤 Compartir clip</button>
+    </div>
+  </div>
+</section>
+
+<footer><b>CLIP STUDIO AI PRO</b> · LM Produce 🇩🇴</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
+<script>
+'use strict';
+/* ================================================================
+   CONFIGURACIÓN DEL MOTOR DE ENLACES
+   Cuando el motor (carpeta motor/) esté desplegado, pega aquí su
+   dirección pública, por ejemplo:  const API_BASE = "https://clip-motor.onrender.com";
+   Mientras esté vacío, la pestaña de enlaces avisa honestamente
+   que el motor está en conexión (nunca finge un clip).
+   ================================================================ */
+const API_BASE = "";
+
+const $ = id => document.getElementById(id);
+const fmtT = s => { s = Math.max(0, s || 0); const m = Math.floor(s / 60), ss = (s % 60).toFixed(1).padStart(4, '0'); return m + ':' + ss; };
+
+function parseTiempo(txt) {
+  if (txt === null || txt === undefined) return null;
+  txt = String(txt).trim(); if (!txt) return null;
+  if (/^\d+(\.\d+)?$/.test(txt)) return parseFloat(txt);
+  const p = txt.split(':').map(Number);
+  if (p.some(isNaN) || p.length > 3) return NaN;
+  return p.reduce((a, b) => a * 60 + b, 0);
+}
+function grupoChips(id, alCambiar) {
+  const cont = $(id);
+  cont.addEventListener('click', e => {
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    cont.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('activa', x === b));
+    alCambiar(b.dataset.v);
+  });
+  return () => cont.querySelector('.activa').dataset.v;
+}
+
+/* ---------- Pestañas ---------- */
+function mostrarTab(enlace) {
+  $('tabEnlace').classList.toggle('activa', enlace);
+  $('tabTelefono').classList.toggle('activa', !enlace);
+  $('secEnlace').classList.toggle('oculto', !enlace);
+  $('secTelefono').classList.toggle('oculto', enlace);
+}
+$('tabEnlace').onclick = () => mostrarTab(true);
+$('tabTelefono').onclick = () => mostrarTab(false);
+
+/* ================================================================
+   PESTAÑA 1 — PEGAR ENLACE (cliente del motor)
+   Contrato: POST {API_BASE}/jobs {url,start,end,title,format} -> {jobId}
+             GET  {API_BASE}/jobs/{jobId} -> {status,progress,downloadUrl,error}
+   ================================================================ */
+const lkFormato = grupoChips('lkFormat', () => {});
+let lkPoll = null, lkBlobUrl = null;
+
+function lkError(msg) { const e = $('lkError'); e.textContent = msg; e.style.display = msg ? 'block' : 'none'; }
+function lkEstado(msg, pct) {
+  $('lkStatus').textContent = msg || '';
+  $('lkProgWrap').style.display = (pct === null || pct === undefined) ? 'none' : 'block';
+  if (pct !== null && pct !== undefined) $('lkProgBar').style.width = Math.max(0, Math.min(100, pct)) + '%';
+}
+
+$('lkBtn').onclick = async () => {
+  lkError(''); $('lkResult').style.display = 'none';
+  const url = $('lkUrl').value.trim();
+  const start = parseTiempo($('lkStart').value) ?? 0;
+  let end = parseTiempo($('lkEnd').value);
+  const dur = parseFloat($('lkDur').value);
+  if (end === null && dur > 0) end = start + dur;
+  const title = $('lkTitle').value.trim();
+  const format = lkFormato();
+
+  if (!/^https?:\/\/.+/i.test(url)) return lkError('Pega un enlace válido del video o del LIVE (debe empezar con https://).');
+  if (isNaN(start) || start < 0) return lkError('El tiempo «Desde» no se entiende. Escríbelo como minutos:segundos, ej. 1:30.');
+  if (end === null || isNaN(end)) return lkError('Pon el tiempo «Hasta» (ej. 2:00) o la duración del clip en segundos.');
+  if (end <= start) return lkError('El tiempo «Hasta» debe ser mayor que «Desde».');
+  if (end - start > 600) return lkError('El clip no puede pasar de 10 minutos. Recorta el pedazo e inténtalo otra vez.');
+
+  if (!API_BASE) {
+    lkEstado('🔌 Motor en conexión: el programa que descarga y edita desde enlaces todavía se está conectando. Tu clip NO se ha creado todavía. Mientras tanto, la pestaña «📱 Desde mi teléfono» sí funciona completa.', null);
+    return;
+  }
+
+  const btn = $('lkBtn'); btn.disabled = true;
+  lkEstado('Enviando el enlace al motor…', 2);
+  try {
+    const r = await fetch(API_BASE.replace(/\/$/, '') + '/jobs', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url, start, end, title, format })
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok || !data.jobId) throw new Error(data.error || ('El motor respondió con error ' + r.status));
+    lkEstado('Motor trabajando: descargando solo tu pedazo…', 5);
+    clearInterval(lkPoll);
+    lkPoll = setInterval(() => lkConsultar(data.jobId), 2000);
+    lkConsultar(data.jobId);
+  } catch (err) {
+    btn.disabled = false;
+    lkEstado('', null);
+    lkError('No se pudo conectar con el motor: ' + err.message);
+  }
+};
+
+async function lkConsultar(jobId) {
+  try {
+    const r = await fetch(API_BASE.replace(/\/$/, '') + '/jobs/' + encodeURIComponent(jobId));
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || ('Error ' + r.status));
+    if (d.status === 'error') {
+      clearInterval(lkPoll); $('lkBtn').disabled = false; lkEstado('', null);
+      return lkError('El motor no pudo sacar el clip: ' + (d.error || 'error desconocido'));
+    }
+    if (d.status === 'listo' && d.downloadUrl) {
+      clearInterval(lkPoll); $('lkBtn').disabled = false;
+      const full = /^https?:\/\//i.test(d.downloadUrl) ? d.downloadUrl : API_BASE.replace(/\/$/, '') + d.downloadUrl;
+      lkEstado('✅ ¡Clip listo! Descárgalo o compártelo.', 100);
+      $('lkResultVideo').src = full;
+      $('lkDownload').href = full;
+      $('lkResult').style.display = 'block';
+      prepararCompartir(full, $('lkShare'));
+      return;
+    }
+    const pct = typeof d.progress === 'number' ? d.progress : 10;
+    lkEstado(d.status === 'editando' ? '✂️ Editando: formato y título…' : '⬇️ Descargando solo tu pedazo del video…', pct);
+  } catch (err) {
+    clearInterval(lkPoll); $('lkBtn').disabled = false; lkEstado('', null);
+    lkError('Se perdió la conexión con el motor: ' + err.message);
+  }
+}
+
+async function prepararCompartir(url, btn) {
+  btn.classList.add('oculto');
+  if (!navigator.canShare) return;
+  try {
+    const blob = await (await fetch(url)).blob();
+    const file = new File([blob], 'clip-studio.mp4', { type: 'video/mp4' });
+    if (navigator.canShare({ files: [file] })) {
+      btn.classList.remove('oculto');
+      btn.onclick = () => navigator.share({ files: [file], title: 'Mi clip — CLIP STUDIO AI PRO' }).catch(() => {});
+    }
+  } catch (e) { /* compartir no disponible: queda la descarga */ }
+}
+</script>
+<script>
+/* ================================================================
+   PESTAÑA 2 — DESDE MI TELÉFONO (editor con ffmpeg.wasm en el equipo)
+   ================================================================ */
+const ph = { file:null, url:null, dur:0, vw:0, vh:0, segmentStop:false, exportando:false };
+const mainV = $('mainVideo'), bgV = $('bgVideo');
+
+const phFormato = grupoChips('phFormat', actualizarPreview);
+const phPos = grupoChips('textPos', actualizarPreview);
+const phTam = grupoChips('textSize', actualizarPreview);
+const phColor = grupoChips('textColor', actualizarPreview);
+const phVel = grupoChips('speedChips', v => { mainV.playbackRate = parseFloat(v); });
+$('textInput').addEventListener('input', actualizarPreview);
+
+$('fileInput').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  ph.file = f;
+  if (ph.url) URL.revokeObjectURL(ph.url);
+  ph.url = URL.createObjectURL(f);
+  mainV.src = ph.url; bgV.src = ph.url;
+  $('expResult').style.display = 'none'; expError('');
+  expEstado('Video cargado: ' + f.name, null);
+});
+mainV.addEventListener('loadedmetadata', () => {
+  ph.dur = mainV.duration; ph.vw = mainV.videoWidth; ph.vh = mainV.videoHeight;
+  $('editor').classList.remove('oculto');
+  $('dropZone').querySelector('.t').textContent = '🎬 ' + (ph.file ? ph.file.name : 'Video');
+  $('dropZone').querySelector('.s').textContent = 'Toca para cambiar de video · ' + ph.vw + '×' + ph.vh + ' · ' + ph.dur.toFixed(1) + ' s';
+  for (const id of ['seekRange','trimStartRange','trimEndRange']) { $(id).max = ph.dur; }
+  ponerRecorte(0, ph.dur);
+  actualizarPreview();
+});
+function actualizarPreview() {
+  if (!ph.vw) return;
+  const box = $('previewBox'), f = phFormato();
+  if (f === 'vertical' || f === 'blur') { box.style.aspectRatio = '9/16'; box.style.width = 'min(100%, calc(54vh * 0.5625))'; }
+  else if (f === 'cuadrado') { box.style.aspectRatio = '1/1'; box.style.width = 'min(100%, 54vh)'; }
+  else { box.style.aspectRatio = ph.vw + '/' + ph.vh; box.style.width = 'min(100%, calc(54vh * ' + (ph.vw / ph.vh) + '))'; }
+  bgV.style.display = f === 'blur' ? 'block' : 'none';
+  mainV.style.objectFit = (f === 'blur' || f === 'original') ? 'contain' : 'cover';
+  const ov = $('overlayText'), txt = $('textInput').value.trim();
+  ov.textContent = txt;
+  ov.style.display = txt ? 'block' : 'none';
+  ov.style.top = phPos() === 'top' ? '4%' : 'auto';
+  ov.style.bottom = phPos() === 'bottom' ? '4%' : 'auto';
+  ov.style.fontSize = { s:'6cqw', m:'8.5cqw', l:'11.5cqw' }[phTam()];
+  ov.style.color = phColor();
+}
+function reproducir() { bgV.currentTime = mainV.currentTime; mainV.play(); bgV.play().catch(()=>{}); $('playBtn').textContent = '⏸️'; }
+function pausar() { mainV.pause(); bgV.pause(); $('playBtn').textContent = '▶️'; }
+$('playBtn').onclick = () => { ph.segmentStop = false; mainV.paused ? reproducir() : pausar(); };
+mainV.addEventListener('timeupdate', () => {
+  $('timeLabel').textContent = fmtT(mainV.currentTime) + ' / ' + fmtT(ph.dur);
+  if (document.activeElement !== $('seekRange')) $('seekRange').value = mainV.currentTime;
+  if (ph.segmentStop && mainV.currentTime >= parseFloat($('trimEndNum').value)) { pausar(); ph.segmentStop = false; }
+  if (bgV.style.display === 'block' && Math.abs(bgV.currentTime - mainV.currentTime) > 0.35) bgV.currentTime = mainV.currentTime;
+});
+mainV.addEventListener('pause', () => { $('playBtn').textContent = '▶️'; bgV.pause(); });
+$('seekRange').addEventListener('input', e => { mainV.currentTime = parseFloat(e.target.value); bgV.currentTime = mainV.currentTime; });
+
+function ponerRecorte(ini, fin) {
+  ini = Math.max(0, Math.min(ini, ph.dur - 0.2));
+  fin = Math.max(ini + 0.2, Math.min(fin, ph.dur));
+  $('trimStartRange').value = ini; $('trimStartNum').value = ini.toFixed(1);
+  $('trimEndRange').value = fin; $('trimEndNum').value = fin.toFixed(1);
+  $('clipDurLabel').textContent = '✂️ Tu clip: de ' + fmtT(ini) + ' a ' + fmtT(fin) + ' · dura ' + (fin - ini).toFixed(1) + ' s';
+}
+$('trimStartRange').addEventListener('input', e => ponerRecorte(parseFloat(e.target.value), parseFloat($('trimEndNum').value)));
+$('trimEndRange').addEventListener('input', e => ponerRecorte(parseFloat($('trimStartNum').value), parseFloat(e.target.value)));
+$('trimStartNum').addEventListener('change', e => ponerRecorte(parseFloat(e.target.value) || 0, parseFloat($('trimEndNum').value)));
+$('trimEndNum').addEventListener('change', e => ponerRecorte(parseFloat($('trimStartNum').value), parseFloat(e.target.value) || ph.dur));
+$('playSegmentBtn').onclick = () => { mainV.currentTime = parseFloat($('trimStartNum').value); ph.segmentStop = true; reproducir(); };
+
+/* ---------- Motor ffmpeg.wasm ---------- */
+let ffmpeg = null;
+function expError(msg) { const e = $('expError'); e.textContent = msg; e.style.display = msg ? 'block' : 'none'; }
+function expEstado(msg, pct) {
+  $('expStatus').textContent = msg || '';
+  $('expProgWrap').style.display = (pct === null || pct === undefined) ? 'none' : 'block';
+  if (pct !== null && pct !== undefined) $('expProgBar').style.width = Math.max(0, Math.min(100, pct)) + '%';
+}
+async function cargarMotor() {
+  if (ffmpeg) return ffmpeg;
+  const { FFmpeg } = window.FFmpegWASM, { toBlobURL } = window.FFmpegUtil;
+  const base = 'https://cdn.jsdelivr.net/npm/@ffmpeg';
+  // Núcleo de un hilo: el multi-hilo (core-mt) falló en las pruebas reales
+  // («function signature mismatch»), así que se usa el confiable.
+  try {
+    const ff = new FFmpeg();
+    ff.on('log', ({ message }) => { window.__fflog = ((window.__fflog || '') + message + '\n').slice(-4000); });
+    ff.on('progress', ({ progress }) => { if (ph.exportando) expEstado('🎬 Exportando tu clip… ' + Math.round(Math.min(1, Math.max(0, progress)) * 100) + '%', progress * 100); });
+    await ff.load({
+      classWorkerURL: await toBlobURL(base + '/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js', 'text/javascript'),
+      coreURL: await toBlobURL(base + '/core@0.12.6/dist/esm/ffmpeg-core.js', 'text/javascript'),
+      wasmURL: await toBlobURL(base + '/core@0.12.6/dist/esm/ffmpeg-core.wasm', 'application/wasm')
+    });
+    ffmpeg = ff; window.__motor = 'un hilo';
+    return ffmpeg;
+  } catch (err) {
+    throw new Error('No se pudo cargar el motor de edición. Revisa tu conexión e inténtalo otra vez. (' + ((err && err.message) || err) + ')');
+  }
+}
+
+$('exportBtn').onclick = async () => {
+  if (!ph.file || ph.exportando) return;
+  expError(''); $('expResult').style.display = 'none';
+  const ini = parseFloat($('trimStartNum').value), fin = parseFloat($('trimEndNum').value);
+  const durClip = fin - ini, vel = parseFloat(phVel()), formato = phFormato();
+  const texto = $('textInput').value.trim();
+  ph.exportando = true; $('exportBtn').disabled = true; pausar();
+  try {
+    expEstado('⚙️ Cargando el motor de edición (solo la primera vez, puede tardar un poco)…', 3);
+    const ff = await cargarMotor();
+    const { fetchFile } = window.FFmpegUtil;
+    const ext = (ph.file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4';
+    const entrada = 'entrada.' + ext;
+    await ff.writeFile(entrada, await fetchFile(ph.file));
+    if (texto) {
+      const fuente = await (await fetch('Oswald-SemiBold.ttf')).arrayBuffer();
+      await ff.writeFile('fuente.ttf', new Uint8Array(fuente));
+      await ff.writeFile('texto.txt', new TextEncoder().encode(texto));
+    }
+    // Dimensiones de salida
+    let outW, outH;
+    if (formato === 'vertical' || formato === 'blur') { outW = 720; outH = 1280; }
+    else if (formato === 'cuadrado') { outW = 1080; outH = 1080; }
+    else { outW = Math.min(1280, ph.vw); outW -= outW % 2; outH = Math.round(ph.vh * outW / ph.vw / 2) * 2; }
+    // Texto quemado
+    let draw = '';
+    if (texto) {
+      const fs = Math.round(outW * { s:0.06, m:0.085, l:0.115 }[phTam()]);
+      const color = { white:'white', yellow:'yellow', black:'black', '#ff3333':'0xFF3333' }[phColor()];
+      const y = phPos() === 'top' ? 'h*0.035' : 'h-text_h-h*0.035';
+      const caja = phColor() === 'black' ? 'white@0.55' : 'black@0.45';
+      const borde = phColor() === 'black' ? 'white@0.65' : 'black@0.65';
+      draw = ',drawtext=fontfile=fuente.ttf:textfile=texto.txt:expansion=none:fontsize=' + fs +
+             ':fontcolor=' + color + ':x=(w-text_w)/2:y=' + y +
+             ':borderw=2:bordercolor=' + borde + ':box=1:boxcolor=' + caja + ':boxborderw=' + Math.round(fs * 0.35);
+    }
+    const setpts = ',setpts=PTS/' + vel;
+    let cadenaV;
+    if (formato === 'vertical') cadenaV = '[0:v]scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280' + draw + setpts + '[v]';
+    else if (formato === 'cuadrado') cadenaV = '[0:v]scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080' + draw + setpts + '[v]';
+    else if (formato === 'original') cadenaV = '[0:v]scale=' + outW + ':' + outH + draw + setpts + '[v]';
+    else cadenaV = '[0:v]split[s1][s2];[s1]scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,gblur=sigma=40[bg];[s2]scale=720:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2' + draw + setpts + '[v]';
+
+    const baseArgs = ['-ss', String(ini), '-t', String(durClip), '-i', entrada];
+    const videoArgs = ['-c:v','libx264','-preset','veryfast','-crf','23','-pix_fmt','yuv420p','-r','30'];
+    expEstado('🎬 Exportando tu clip… 0%', 0);
+    let codigo = await ff.exec([...baseArgs, '-filter_complex', cadenaV + ';[0:a]atempo=' + vel + '[au]',
+      '-map','[v]','-map','[au]', ...videoArgs, '-c:a','aac','-b:a','128k','-movflags','+faststart','salida.mp4']);
+    if (codigo !== 0) { // puede que el video no tenga audio: reintenta sin audio
+      try { await ff.deleteFile('salida.mp4'); } catch (e) {}
+      codigo = await ff.exec([...baseArgs, '-filter_complex', cadenaV,
+        '-map','[v]', ...videoArgs, '-an','-movflags','+faststart','salida.mp4']);
+    }
+    if (codigo !== 0) throw new Error('La exportación falló. Prueba con un pedazo más corto o con el formato Original.');
+    const datos = await ff.readFile('salida.mp4');
+    const blob = new Blob([datos.buffer], { type: 'video/mp4' });
+    const url = URL.createObjectURL(blob);
+    $('resVideo').src = url;
+    $('resDownload').href = url;
+    $('resInfo').textContent = '✅ Clip listo: ' + outW + '×' + outH + ' · ' + (durClip / vel).toFixed(1) + ' s · ' + (blob.size / 1048576).toFixed(1) + ' MB';
+    $('expResult').style.display = 'block';
+    expEstado('✅ ¡Clip exportado! Descárgalo o compártelo.', 100);
+    prepararCompartir(url, $('resShare'));
+    window.__ultimaExportacion = { bytes: blob.size, ancho: outW, alto: outH, duracion: durClip / vel, motor: window.__motor };
+    for (const f of [entrada, 'salida.mp4', 'fuente.ttf', 'texto.txt']) { try { await ff.deleteFile(f); } catch (e) {} }
+  } catch (err) {
+    expEstado('', null);
+    expError('⚠️ ' + err.message);
+  } finally {
+    ph.exportando = false; $('exportBtn').disabled = false;
+  }
+};
+</script>
+</body>
+</html>
