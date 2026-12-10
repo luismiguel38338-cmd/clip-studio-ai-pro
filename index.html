@@ -4,208 +4,477 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CLIP STUDIO AI PRO — LM Produce</title>
-<meta name="theme-color" content="#050505">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23d90416'/><text x='50' y='68' font-size='52' text-anchor='middle'>✂️</text></svg>">
+<meta name="description" content="Saca clips editados de enlaces de YouTube, transmisiones en vivo y videos de tu teléfono. Vertical 9:16, título quemado, listo para publicar.">
+<meta name="theme-color" content="#070708">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff2e2e'/><stop offset='1' stop-color='%23a3000e'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><path d='M38 30 L72 50 L38 70 Z' fill='white'/></svg>">
 <style>
-@font-face{font-family:'Oswald';src:url('Oswald-SemiBold.ttf') format('truetype');font-weight:600}
+@font-face{font-family:'Oswald';src:url('Oswald-SemiBold.ttf') format('truetype');font-weight:600;font-display:swap}
+:root{
+  --bg:#070708;--panel:#111113;--panel2:#17171a;--line:#26262b;--line2:#33333a;
+  --txt:#f6f6f7;--mut:#a7a7b0;--mut2:#77777f;
+  --red:#ff2222;--red2:#c40010;--red-d:#8f000b;--orange:#ff7a00;--green:#12b76a;
+  --grad:linear-gradient(135deg,#ff3131 0%,#e40012 55%,#a3000e 100%);
+  --r:18px;--shadow:0 10px 34px rgba(0,0,0,.55);
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#050505;color:#f5f5f5;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:0 14px calc(28px + env(safe-area-inset-bottom))}
-header{text-align:center;padding:22px 0 6px}
-.logo{font-family:'Oswald',sans-serif;font-size:34px;letter-spacing:1px;line-height:1.05}
-.logo .rojo{color:#ff2222}
-.logo .pro{background:#ff2222;color:#fff;padding:1px 8px;border-radius:6px;font-size:22px;vertical-align:middle}
-.sub{color:#bdbdbd;font-size:14px;margin-top:6px}
-.sub b{color:#ff4444}
-.tabs{display:flex;gap:8px;margin:18px 0 14px;background:#141414;border:1px solid #2a2a2a;border-radius:14px;padding:6px}
-.tabs button{flex:1;min-height:52px;border:0;border-radius:10px;background:transparent;color:#cfcfcf;font-size:16px;font-weight:700;cursor:pointer}
-.tabs button.activa{background:#d90416;color:#fff}
-.panel{background:#101010;border:1px solid #262626;border-radius:18px;padding:16px;margin-bottom:16px}
-.panel h2{margin:0 0 4px;font-size:19px}
-.panel p.ayuda{margin:0 0 14px;color:#a8a8a8;font-size:14px;line-height:1.45}
-label.campo{display:block;font-size:14px;font-weight:700;color:#e8e8e8;margin:14px 0 6px}
-input[type=text],input[type=url],input[type=number]{width:100%;min-height:54px;background:#1a1a1a;border:1.5px solid #333;border-radius:12px;color:#fff;font-size:17px;padding:10px 14px;outline:none}
-input:focus{border-color:#ff2222}
-.fila{display:flex;gap:10px}.fila>div{flex:1}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.chip{min-height:48px;padding:8px 16px;border-radius:999px;border:1.5px solid #3a3a3a;background:#1a1a1a;color:#eee;font-size:15px;font-weight:700;cursor:pointer}
-.chip.activa{background:#d90416;border-color:#d90416;color:#fff}
-.btn-grande{width:100%;min-height:62px;margin-top:20px;border:0;border-radius:14px;background:linear-gradient(180deg,#ff2a2a,#c40010);color:#fff;font-size:20px;font-weight:900;letter-spacing:.5px;cursor:pointer;box-shadow:0 6px 22px rgba(255,20,20,.35)}
-.btn-grande:disabled{opacity:.45;box-shadow:none}
-.btn-sec{width:100%;min-height:54px;margin-top:10px;border:1.5px solid #3a3a3a;border-radius:12px;background:#1c1c1c;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
-.progreso{height:14px;background:#222;border-radius:999px;overflow:hidden;margin-top:14px;display:none}
-.progreso>div{height:100%;width:0%;background:linear-gradient(90deg,#ff2222,#ff7a00);transition:width .3s}
-.estado{margin-top:10px;font-size:15px;color:#d8d8d8;min-height:20px;line-height:1.45}
-.error{display:none;margin-top:12px;background:#2b0608;border:1.5px solid #ff2222;color:#ffb3b3;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.5}
-.resultado{display:none;margin-top:16px}
-.resultado video{width:100%;max-height:55vh;background:#000;border-radius:14px;border:1px solid #2c2c2c}
-.resultado .info{color:#bdbdbd;font-size:14px;margin-top:8px}
-a.descarga{display:block;text-align:center;text-decoration:none;width:100%;min-height:58px;line-height:58px;margin-top:12px;border-radius:14px;background:#0f9d43;color:#fff;font-size:18px;font-weight:900}
-.zona-subir{display:block;border:2px dashed #444;border-radius:16px;padding:30px 16px;text-align:center;cursor:pointer;background:#141414}
-.zona-subir .icono{font-size:44px}
-.zona-subir .t{font-size:18px;font-weight:800;margin-top:8px}
-.zona-subir .s{color:#a8a8a8;font-size:14px;margin-top:4px}
-#previewBox{position:relative;margin:0 auto;background:#000;border-radius:14px;overflow:hidden;border:1px solid #2c2c2c;container-type:inline-size}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+  background:
+    radial-gradient(560px 340px at 85% -60px,rgba(255,34,34,.20),transparent 65%),
+    radial-gradient(480px 300px at -10% 240px,rgba(255,122,0,.08),transparent 65%),
+    linear-gradient(180deg,#0b0b0d 0%,var(--bg) 340px);
+  padding:0 14px calc(30px + env(safe-area-inset-bottom));min-height:100dvh}
+.wrap{max-width:560px;margin:0 auto}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+/* ---------- Encabezado de marca ---------- */
+header{padding:26px 2px 4px;text-align:center}
+.emblema{width:74px;height:74px;margin:0 auto 12px;border-radius:22px;background:var(--grad);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 14px 36px rgba(228,0,18,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+.emblema svg{width:44px;height:44px}
+.marca{font-family:'Oswald',sans-serif;font-size:37px;font-weight:600;letter-spacing:1.2px;line-height:1.02;text-transform:uppercase}
+.marca .rojo{background:linear-gradient(180deg,#ff5a5a,#e40012);-webkit-background-clip:text;background-clip:text;color:transparent}
+.marca .pro{display:inline-block;background:var(--grad);color:#fff;font-size:19px;padding:2px 10px 3px;border-radius:8px;vertical-align:4px;margin-left:2px;box-shadow:0 6px 18px rgba(228,0,18,.4)}
+.lema{color:var(--mut);font-size:14.5px;line-height:1.5;margin:9px auto 0;max-width:400px}
+.lema b{color:#fff}
+.sello{display:inline-flex;align-items:center;gap:7px;margin-top:13px;padding:6px 13px;border:1px solid var(--line2);
+  border-radius:999px;background:rgba(255,255,255,.04);font-size:11.5px;font-weight:800;letter-spacing:2.2px;color:#d9d9de}
+.sello .punto{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+
+/* ---------- Pestañas ---------- */
+.tabs{display:flex;gap:6px;margin:20px 0 16px;background:rgba(255,255,255,.045);border:1px solid var(--line);
+  border-radius:16px;padding:6px;box-shadow:var(--shadow)}
+.tabs button{flex:1;min-height:54px;border:0;border-radius:12px;background:transparent;color:var(--mut);
+  font-size:14.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .22s;white-space:nowrap;padding:0 6px}
+.tabs button svg{width:19px;height:19px;flex:none}
+.tabs button.activa{background:var(--grad);color:#fff;box-shadow:0 8px 22px rgba(228,0,18,.38)}
+section.panel{animation:entra .3s ease both}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- Tarjetas / pasos ---------- */
+.tarjeta{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--r);padding:18px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.paso{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+.paso .num{width:30px;height:30px;flex:none;border-radius:10px;background:var(--grad);color:#fff;font-family:'Oswald',sans-serif;
+  font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(228,0,18,.35)}
+.paso h2{margin:0;font-size:17.5px;font-weight:800;letter-spacing:.2px}
+.paso p{margin:1px 0 0;color:var(--mut);font-size:13px;line-height:1.4}
+label.campo{display:block;font-size:13px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#d9d9de;margin:16px 0 8px}
+label.campo:first-of-type{margin-top:2px}
+input[type=text],input[type=url],input[type=number]{width:100%;min-height:56px;background:#0c0c0e;border:1.5px solid var(--line2);
+  border-radius:14px;color:#fff;font-size:16.5px;padding:12px 15px;outline:none;transition:border-color .18s,box-shadow .18s}
+input::placeholder{color:var(--mut2)}
+input:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(255,34,34,.16)}
+.fila{display:flex;gap:10px}.fila>div{flex:1;min-width:0}
+.tiempo-input{font-variant-numeric:tabular-nums;text-align:center;font-weight:700;letter-spacing:1px}
+
+/* Campo de enlace con botón pegar */
+.campo-enlace{position:relative}
+.campo-enlace input{padding-right:118px}
+.btn-pegar{position:absolute;right:7px;top:50%;transform:translateY(-50%);min-height:44px;padding:0 16px;border:0;border-radius:11px;
+  background:var(--grad);color:#fff;font-size:14.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:6px}
+.btn-pegar svg{width:16px;height:16px}
+.miniatura{display:none;margin-top:13px;border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:#000}
+.miniatura img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.miniatura .pie{display:flex;align-items:center;gap:8px;padding:10px 13px;background:var(--panel2);font-size:13px;color:var(--mut)}
+.miniatura .pie b{color:#fff}
+.miniatura .ok{color:var(--green);font-weight:900}
+
+/* Chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:9px 17px;border-radius:999px;border:1.5px solid var(--line2);background:#0c0c0e;
+  color:#e8e8eb;font-size:15px;font-weight:700;cursor:pointer;transition:all .16s}
+.chip.activa{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(228,0,18,.35)}
+
+/* Tarjetas de formato */
+.formatos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.formatos.cuatro{grid-template-columns:repeat(2,1fr)}
+.fcard{min-height:104px;border:1.5px solid var(--line2);background:#0c0c0e;border-radius:16px;color:var(--mut);
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 6px;transition:all .16s}
+.fcard .silueta{border:2px solid currentColor;border-radius:5px;position:relative}
+.fcard .silueta::after{content:'';position:absolute;inset:0;margin:auto;width:0;height:0;
+  border-left:7px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+.sil-v{width:26px;height:46px}.sil-c{width:38px;height:38px}.sil-o{width:52px;height:30px}.sil-b{width:26px;height:46px;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.05))}
+.fcard .fn{font-size:13.5px;font-weight:800;color:#e8e8eb;line-height:1.2;text-align:center}
+.fcard .fd{font-size:11.5px;color:var(--mut2);line-height:1.25;text-align:center}
+.fcard.activa{border-color:var(--red);color:#ff6b6b;background:linear-gradient(180deg,rgba(255,34,34,.13),rgba(255,34,34,.04));
+  box-shadow:0 0 0 3px rgba(255,34,34,.15),0 10px 24px rgba(0,0,0,.4)}
+
+/* Vista previa del título */
+.titulo-flex{display:flex;gap:14px;align-items:stretch}
+.titulo-flex .controles{flex:1;min-width:0}
+.marco-previa{flex:none;width:104px;border-radius:16px;border:1.5px solid var(--line2);position:relative;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 0%,#3a3f4a 0%,#191b20 55%,#0a0a0c 100%);transition:aspect-ratio .25s;container-type:inline-size}
+.marco-previa::before{content:'';position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(0,0,0,.42),transparent 30%,transparent 68%,rgba(0,0,0,.5))}
+.marco-previa .play-mini{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center}
+.marco-previa .play-mini::after{content:'';border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.prev-texto{position:absolute;left:6%;right:6%;text-align:center;font-family:'Oswald',sans-serif;font-weight:600;line-height:1.15;
+  text-shadow:2px 2px 0 rgba(0,0,0,.85),-1px -1px 0 rgba(0,0,0,.85),1px -1px 0 rgba(0,0,0,.85),-1px 1px 0 rgba(0,0,0,.85);word-wrap:break-word;z-index:2}
+.swatches{display:flex;gap:10px}
+.swatch{width:48px;height:48px;border-radius:50%;border:3px solid var(--line2);cursor:pointer;padding:0;transition:all .15s}
+.swatch.activa{border-color:var(--red);transform:scale(1.12);box-shadow:0 0 0 4px rgba(255,34,34,.18)}
+
+/* Botones principales */
+.btn-grande{width:100%;min-height:64px;margin-top:18px;border:0;border-radius:16px;background:var(--grad);color:#fff;
+  font-family:'Oswald',sans-serif;font-size:21px;font-weight:600;letter-spacing:1.4px;cursor:pointer;
+  box-shadow:0 14px 34px rgba(228,0,18,.42),inset 0 1px 0 rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;gap:10px;transition:all .18s}
+.btn-grande:active{transform:scale(.985)}
+.btn-grande:disabled{opacity:.5;box-shadow:none;cursor:wait}
+.btn-grande .spin{width:22px;height:22px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:gira .8s linear infinite;display:none}
+.btn-grande.cargando .spin{display:block}
+@keyframes gira{to{transform:rotate(360deg)}}
+.btn-sec{width:100%;min-height:54px;margin-top:10px;border:1.5px solid var(--line2);border-radius:14px;background:var(--panel2);
+  color:#fff;font-size:15.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+
+/* Progreso con pasos */
+.progreso-zona{display:none;margin-top:18px}
+.pasos-prog{display:flex;align-items:flex-start;justify-content:space-between;position:relative;margin:0 4px 12px}
+.pasos-prog::before{content:'';position:absolute;top:15px;left:16%;right:16%;height:3px;background:var(--line2);border-radius:3px}
+.pasos-prog .relleno{position:absolute;top:15px;left:16%;height:3px;width:0;background:linear-gradient(90deg,var(--red),var(--orange));border-radius:3px;transition:width .4s}
+.pp{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;width:33%}
+.pp .bolita{width:31px;height:31px;border-radius:50%;background:var(--panel2);border:2px solid var(--line2);
+  display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--mut2);transition:all .25s}
+.pp .etq{font-size:12px;font-weight:800;color:var(--mut2);letter-spacing:.4px}
+.pp.activo .bolita{border-color:var(--red);color:#fff;background:var(--grad);box-shadow:0 0 0 5px rgba(255,34,34,.16)}
+.pp.activo .etq{color:#fff}
+.pp.hecho .bolita{border-color:var(--green);background:var(--green);color:#fff}
+.pp.hecho .etq{color:#c9f5df}
+.barra{height:12px;background:#1d1d21;border-radius:999px;overflow:hidden}
+.barra>div{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--red),var(--orange));transition:width .35s}
+.estado{margin-top:11px;font-size:14.5px;color:#dcdce0;min-height:20px;line-height:1.5;text-align:center}
+.error{display:none;margin-top:13px;background:rgba(255,34,34,.09);border:1.5px solid rgba(255,34,34,.55);color:#ffc4c4;
+  border-radius:14px;padding:13px 15px;font-size:14.5px;line-height:1.55}
+
+/* Resultado */
+.resultado{display:none;margin-top:16px;border:1px solid rgba(18,183,106,.45);background:linear-gradient(180deg,rgba(18,183,106,.09),rgba(18,183,106,.02));
+  border-radius:var(--r);padding:15px;animation:entra .35s ease both}
+.resultado .cab{display:flex;align-items:center;gap:9px;font-weight:900;font-size:16.5px;margin-bottom:12px}
+.resultado .cab .check{width:27px;height:27px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.resultado video{width:100%;max-height:56vh;background:#000;border-radius:14px;border:1px solid var(--line2);display:block}
+.resultado .info{color:var(--mut);font-size:13.5px;margin-top:9px;text-align:center}
+a.descarga{display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;width:100%;min-height:60px;margin-top:13px;
+  border-radius:15px;background:linear-gradient(135deg,#17c964,#0b8a44);color:#fff;font-family:'Oswald',sans-serif;font-size:19px;
+  letter-spacing:1.2px;box-shadow:0 12px 28px rgba(18,183,106,.35)}
+
+/* Zona de subida / editor */
+.zona-subir{display:block;border:2px dashed var(--line2);border-radius:var(--r);padding:34px 18px;text-align:center;cursor:pointer;
+  background:radial-gradient(120% 130% at 50% 0%,rgba(255,34,34,.07),transparent 60%),#0c0c0e;transition:border-color .18s}
+.zona-subir:hover,.zona-subir:active{border-color:var(--red)}
+.zona-subir .icono{width:66px;height:66px;margin:0 auto;border-radius:20px;background:rgba(255,34,34,.12);border:1px solid rgba(255,34,34,.35);
+  display:flex;align-items:center;justify-content:center}
+.zona-subir .icono svg{width:32px;height:32px}
+.zona-subir .t{font-size:17.5px;font-weight:800;margin-top:13px;word-break:break-word}
+.zona-subir .s{color:var(--mut);font-size:13.5px;margin-top:5px;line-height:1.45}
+#previewBox{position:relative;margin:16px auto 0;background:#000;border-radius:16px;overflow:hidden;border:1px solid var(--line2);
+  container-type:inline-size;box-shadow:var(--shadow)}
 #previewBox video{position:absolute;inset:0;width:100%;height:100%}
 #bgVideo{display:none;filter:blur(22px) brightness(.75);transform:scale(1.15);object-fit:cover}
 #mainVideo{object-fit:cover}
-#overlayText{position:absolute;left:4%;right:4%;text-align:center;font-family:'Oswald',sans-serif;font-weight:600;line-height:1.15;pointer-events:none;text-shadow:2px 2px 0 rgba(0,0,0,.85),-1px -1px 0 rgba(0,0,0,.85),1px -1px 0 rgba(0,0,0,.85),-1px 1px 0 rgba(0,0,0,.85);word-wrap:break-word}
-.controles-video{display:flex;align-items:center;gap:10px;margin-top:12px}
-.controles-video button{min-width:56px;min-height:52px;border-radius:12px;border:0;background:#d90416;color:#fff;font-size:20px;cursor:pointer}
-.controles-video .tiempo{font-size:14px;color:#cfcfcf;white-space:nowrap;font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;height:44px;accent-color:#ff2222;cursor:pointer}
+#overlayText{position:absolute;left:4%;right:4%;text-align:center;font-family:'Oswald',sans-serif;font-weight:600;line-height:1.15;
+  pointer-events:none;z-index:2;text-shadow:2px 2px 0 rgba(0,0,0,.85),-1px -1px 0 rgba(0,0,0,.85),1px -1px 0 rgba(0,0,0,.85),-1px 1px 0 rgba(0,0,0,.85);word-wrap:break-word}
+.controles-video{display:flex;align-items:center;gap:11px;margin-top:14px}
+.controles-video button{min-width:56px;min-height:52px;border-radius:14px;border:0;background:var(--grad);color:#fff;font-size:19px;cursor:pointer;
+  box-shadow:0 8px 20px rgba(228,0,18,.35)}
+.controles-video .tiempo{font-size:13.5px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:#26262b}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;
+  background:#fff;border:4px solid var(--red);box-shadow:0 4px 14px rgba(0,0,0,.55)}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:#26262b}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid var(--red)}
+.linea-tiempo{position:relative;height:14px;border-radius:99px;background:#1d1d21;margin:2px 0 4px;overflow:hidden}
+.linea-tiempo .sel{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,var(--red),var(--orange));border-radius:99px;transition:all .12s}
 .recorte-fila{display:flex;align-items:center;gap:10px}
 .recorte-fila input[type=range]{flex:1}
-.recorte-fila input[type=number]{width:84px;min-height:48px;text-align:center;padding:6px}
-.swatch{width:48px;height:48px;border-radius:50%;border:3px solid #3a3a3a;cursor:pointer;padding:0}
-.swatch.activa{border-color:#ff2222;transform:scale(1.1)}
+.recorte-fila input[type=number]{width:88px;min-height:50px;text-align:center;padding:6px;font-weight:700}
+.dur-clip{margin-top:8px;text-align:center;font-size:14.5px;color:#dcdce0}
+.dur-clip b{color:#ff6b6b}
+
+/* Historial */
+.historial .cab-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.historial h2{margin:0;font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:9px}
+.btn-limpiar{min-height:44px;padding:0 14px;border:1.5px solid var(--line2);background:transparent;color:var(--mut);
+  border-radius:11px;font-size:13.5px;font-weight:800;cursor:pointer}
+.hist-vacio{text-align:center;color:var(--mut2);font-size:14px;line-height:1.55;padding:16px 8px 8px}
+.hist-vacio .ic{font-size:30px;display:block;margin-bottom:7px;opacity:.75}
+.hist-item{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid var(--line)}
+.hist-item .thumb{width:46px;height:58px;flex:none;border-radius:10px;background:linear-gradient(160deg,#2b2b31,#121215);
+  border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;color:#ff6b6b;font-size:17px}
+.hist-item .datos{flex:1;min-width:0}
+.hist-item .tit{font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-item .meta{color:var(--mut2);font-size:12.5px;margin-top:2px}
+.hist-item .fmt{flex:none;font-size:11px;font-weight:900;letter-spacing:.6px;color:#ffb3b3;border:1px solid rgba(255,34,34,.45);
+  padding:4px 8px;border-radius:999px;background:rgba(255,34,34,.08)}
+
+footer{text-align:center;color:var(--mut2);font-size:13px;padding:14px 0 4px;line-height:1.7}
+footer b{color:#c9c9cf;letter-spacing:1.6px}
 .oculto{display:none!important}
-footer{text-align:center;color:#666;font-size:13px;padding:8px 0 4px}
-footer b{color:#999}
+
+/* Toast */
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,80px);z-index:50;
+  background:#1e1e22;border:1px solid var(--line2);color:#fff;font-size:14.5px;font-weight:700;padding:13px 19px;border-radius:14px;
+  box-shadow:0 16px 40px rgba(0,0,0,.6);opacity:0;transition:all .3s;max-width:calc(100vw - 32px);text-align:center;pointer-events:none}
+#toast.ver{transform:translate(-50%,0);opacity:1}
 </style>
 </head>
 <body>
+<div class="wrap">
 <header>
-  <div class="logo">CLIP <span class="rojo">STUDIO</span> AI <span class="pro">PRO</span></div>
-  <div class="sub">Saca clips editados de enlaces y de tu teléfono · <b>LM Produce</b></div>
+  <div class="emblema" aria-hidden="true">
+    <svg viewBox="0 0 64 64" fill="none"><path d="M14 22 L22 12 L32 20 L42 12 L50 22 L47 34 L17 34 Z" fill="#fff" opacity=".95"/><path d="M27 41 L45 50 L27 59 Z" fill="#fff"/></svg>
+  </div>
+  <div class="marca">Clip <span class="rojo">Studio</span> AI <span class="pro">PRO</span></div>
+  <p class="lema">Saca <b>clips editados</b> de enlaces, transmisiones en vivo y videos de tu teléfono — vertical, con título y listos para publicar.</p>
+  <div class="sello"><span class="punto"></span>LM PRODUCE</div>
 </header>
 
-<nav class="tabs">
-  <button id="tabEnlace" class="activa" type="button">🔗 Pegar enlace</button>
-  <button id="tabTelefono" type="button">📱 Desde mi teléfono</button>
+<nav class="tabs" role="tablist" aria-label="Fuente del clip">
+  <button id="tabEnlace" class="activa" type="button" role="tab" aria-selected="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 1 0-7.1-7.1L11.5 5.4"/><path d="M14 10a5 5 0 0 0-7.1 0L4.1 12.8a5 5 0 1 0 7.1 7.1l1.3-1.3"/></svg>
+    Pegar enlace</button>
+  <button id="tabTelefono" type="button" role="tab" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+    Desde mi teléfono</button>
 </nav>
 
 <!-- ============ PESTAÑA 1: PEGAR ENLACE ============ -->
-<section id="secEnlace" class="panel">
-  <h2>Sacar clip de un enlace</h2>
-  <p class="ayuda">Pega el enlace de un video de <b>YouTube</b> o de una <b>transmisión en vivo</b>, elige el pedazo y el título, y el programa te entrega el clip ya editado.</p>
-
-  <label class="campo" for="lkUrl">Enlace del video o del LIVE</label>
-  <input id="lkUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off">
-
-  <div class="fila">
-    <div>
-      <label class="campo" for="lkStart">Desde (min:seg)</label>
-      <input id="lkStart" type="text" inputmode="numeric" placeholder="0:10" autocomplete="off">
+<section id="secEnlace" class="panel" role="tabpanel">
+  <div class="tarjeta">
+    <div class="paso"><div class="num">1</div><div>
+      <h2>Pega el enlace</h2>
+      <p>Un video de YouTube o una transmisión en vivo (LIVE).</p>
+    </div></div>
+    <label class="campo" for="lkUrl">Enlace del video o del LIVE</label>
+    <div class="campo-enlace">
+      <input id="lkUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" spellcheck="false">
+      <button id="lkPaste" class="btn-pegar" type="button" aria-label="Pegar enlace desde el portapapeles">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2.5 2.5 0 0 0-2.5-2.5h-7A2.5 2.5 0 0 0 4 6v7A2.5 2.5 0 0 0 6.5 15.5H8"/></svg>
+        Pegar</button>
     </div>
-    <div>
-      <label class="campo" for="lkEnd">Hasta (min:seg)</label>
-      <input id="lkEnd" type="text" inputmode="numeric" placeholder="0:40" autocomplete="off">
+    <div class="miniatura" id="lkThumb">
+      <img id="lkThumbImg" alt="Miniatura del video de YouTube">
+      <div class="pie"><span class="ok">✓</span><span><b>Video de YouTube detectado</b> · ID <span id="lkVideoId"></span></span></div>
     </div>
   </div>
-  <label class="campo" for="lkDur">…o duración del clip en segundos (si dejas «Hasta» vacío)</label>
-  <input id="lkDur" type="number" inputmode="numeric" min="1" max="600" placeholder="30">
 
-  <label class="campo" for="lkTitle">Título que llevará el clip</label>
-  <input id="lkTitle" type="text" maxlength="80" placeholder="Ej.: ¡EL GOLAZO DEL PARTIDO!" autocomplete="off">
-
-  <label class="campo">Formato</label>
-  <div class="chips" id="lkFormat">
-    <button type="button" class="chip activa" data-v="vertical">📱 Vertical 9:16</button>
-    <button type="button" class="chip" data-v="cuadrado">⬛ Cuadrado 1:1</button>
-    <button type="button" class="chip" data-v="original">🖥️ Original</button>
+  <div class="tarjeta">
+    <div class="paso"><div class="num">2</div><div>
+      <h2>Elige el pedazo</h2>
+      <p>Desde qué momento y cuánto dura tu clip.</p>
+    </div></div>
+    <div class="fila">
+      <div>
+        <label class="campo" for="lkStart">Desde (min:seg)</label>
+        <input id="lkStart" class="tiempo-input" type="text" inputmode="numeric" placeholder="0:10" autocomplete="off">
+      </div>
+      <div>
+        <label class="campo" for="lkEnd">Hasta (min:seg)</label>
+        <input id="lkEnd" class="tiempo-input" type="text" inputmode="numeric" placeholder="0:40" autocomplete="off">
+      </div>
+    </div>
+    <label class="campo">…o duración rápida del clip</label>
+    <div class="chips" id="lkDurChips">
+      <button type="button" class="chip" data-dur="15">15 s</button>
+      <button type="button" class="chip" data-dur="30">30 s</button>
+      <button type="button" class="chip" data-dur="60">60 s</button>
+      <button type="button" class="chip" data-dur="90">90 s</button>
+    </div>
+    <input id="lkDur" type="hidden" value="">
   </div>
 
-  <button id="lkBtn" class="btn-grande" type="button">✂️ SACAR CLIP</button>
-  <div class="progreso" id="lkProgWrap"><div id="lkProgBar"></div></div>
-  <div class="estado" id="lkStatus"></div>
-  <div class="error" id="lkError"></div>
+  <div class="tarjeta">
+    <div class="paso"><div class="num">3</div><div>
+      <h2>Título y formato</h2>
+      <p>Así se verá el texto quemado en tu clip.</p>
+    </div></div>
+    <div class="titulo-flex">
+      <div class="controles">
+        <label class="campo" for="lkTitle">Título del clip</label>
+        <input id="lkTitle" type="text" maxlength="80" placeholder="Ej.: ¡EL GOLAZO DEL PARTIDO!" autocomplete="off">
+        <label class="campo">Posición</label>
+        <div class="chips" id="lkPos">
+          <button type="button" class="chip" data-v="top">⬆ Arriba</button>
+          <button type="button" class="chip activa" data-v="bottom">⬇ Abajo</button>
+        </div>
+        <label class="campo">Tamaño</label>
+        <div class="chips" id="lkSize">
+          <button type="button" class="chip" data-v="s">Pequeño</button>
+          <button type="button" class="chip activa" data-v="m">Mediano</button>
+          <button type="button" class="chip" data-v="l">Grande</button>
+        </div>
+        <label class="campo">Color</label>
+        <div class="swatches" id="lkColor">
+          <button type="button" class="swatch activa" data-v="white" style="background:#ffffff" aria-label="Texto blanco"></button>
+          <button type="button" class="swatch" data-v="yellow" style="background:#ffd400" aria-label="Texto amarillo"></button>
+          <button type="button" class="swatch" data-v="#ff3333" style="background:#ff2222" aria-label="Texto rojo"></button>
+          <button type="button" class="swatch" data-v="black" style="background:#000000" aria-label="Texto negro"></button>
+        </div>
+      </div>
+      <div class="marco-previa" id="lkMarco" style="aspect-ratio:9/16" aria-hidden="true">
+        <div class="play-mini"></div>
+        <div class="prev-texto" id="lkPrevTexto">TU TÍTULO AQUÍ</div>
+      </div>
+    </div>
+    <label class="campo">Formato del clip</label>
+    <div class="formatos" id="lkFormat" role="radiogroup" aria-label="Formato del clip">
+      <button type="button" class="fcard activa" data-v="vertical"><span class="silueta sil-v"></span><span class="fn">Vertical</span><span class="fd">9:16 · TikTok, Reels, Shorts</span></button>
+      <button type="button" class="fcard" data-v="cuadrado"><span class="silueta sil-c"></span><span class="fn">Cuadrado</span><span class="fd">1:1 · Feed</span></button>
+      <button type="button" class="fcard" data-v="original"><span class="silueta sil-o"></span><span class="fn">Original</span><span class="fd">Como el video</span></button>
+    </div>
 
-  <div class="resultado" id="lkResult">
-    <video id="lkResultVideo" controls playsinline></video>
-    <a id="lkDownload" class="descarga" download="clip-studio.mp4">⬇️ DESCARGAR CLIP</a>
-    <button id="lkShare" class="btn-sec oculto" type="button">📤 Compartir clip</button>
+    <button id="lkBtn" class="btn-grande" type="button"><span class="spin"></span><span id="lkBtnTxt">✂ SACAR CLIP</span></button>
+
+    <div class="progreso-zona" id="lkProgZona">
+      <div class="pasos-prog" id="lkPasos">
+        <div class="relleno" id="lkRelleno"></div>
+        <div class="pp" data-paso="descargando"><div class="bolita">⬇</div><div class="etq">Descargando</div></div>
+        <div class="pp" data-paso="editando"><div class="bolita">✂</div><div class="etq">Editando</div></div>
+        <div class="pp" data-paso="listo"><div class="bolita">✓</div><div class="etq">Listo</div></div>
+      </div>
+      <div class="barra"><div id="lkProgBar"></div></div>
+      <div class="estado" id="lkStatus" role="status"></div>
+    </div>
+    <div class="error" id="lkError" role="alert"></div>
+
+    <div class="resultado" id="lkResult">
+      <div class="cab"><span class="check">✓</span> ¡Tu clip está listo!</div>
+      <video id="lkResultVideo" controls playsinline></video>
+      <a id="lkDownload" class="descarga" download="clip-studio.mp4">⬇ DESCARGAR CLIP</a>
+      <button id="lkShare" class="btn-sec oculto" type="button">📤 Compartir clip</button>
+    </div>
   </div>
 </section>
 
 <!-- ============ PESTAÑA 2: DESDE MI TELÉFONO ============ -->
-<section id="secTelefono" class="panel oculto">
-  <h2>Editar un video de tu teléfono</h2>
-  <p class="ayuda">Elige un video guardado en tu teléfono, recórtalo, ponle formato y título, y expórtalo. Todo se procesa <b>en tu propio teléfono</b>, sin subir nada a internet.</p>
+<section id="secTelefono" class="panel oculto" role="tabpanel">
+  <div class="tarjeta">
+    <div class="paso"><div class="num">1</div><div>
+      <h2>Elige tu video</h2>
+      <p>Se procesa en tu propio teléfono, sin subir nada a internet.</p>
+    </div></div>
+    <label class="zona-subir" id="dropZone" for="fileInput">
+      <div class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5"/><path d="M4 16.5V19a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-2.5"/></svg></div>
+      <div class="t">Toca para elegir un video</div>
+      <div class="s">De tu galería o archivos</div>
+    </label>
+    <input id="fileInput" type="file" accept="video/*" class="oculto">
 
-  <label class="zona-subir" id="dropZone" for="fileInput">
-    <div class="icono">🎬</div>
-    <div class="t">Toca para elegir un video</div>
-    <div class="s">De tu galería o archivos</div>
-  </label>
-  <input id="fileInput" type="file" accept="video/*" class="oculto">
+    <div id="editor" class="oculto">
+      <div id="previewBox">
+        <video id="bgVideo" muted playsinline loop></video>
+        <video id="mainVideo" playsinline loop></video>
+        <div id="overlayText"></div>
+      </div>
+      <div class="controles-video">
+        <button id="playBtn" type="button" aria-label="Reproducir o pausar">▶</button>
+        <span class="tiempo" id="timeLabel">0:00.0 / 0:00.0</span>
+        <input id="seekRange" type="range" min="0" max="0" step="0.1" value="0" aria-label="Buscar en el video">
+      </div>
+    </div>
+  </div>
 
-  <div id="editor" class="oculto">
-    <div id="previewBox">
-      <video id="bgVideo" muted playsinline loop></video>
-      <video id="mainVideo" playsinline loop></video>
-      <div id="overlayText"></div>
-    </div>
-    <div class="controles-video">
-      <button id="playBtn" type="button">▶️</button>
-      <span class="tiempo" id="timeLabel">0.0 / 0.0 s</span>
-      <input id="seekRange" type="range" min="0" max="0" step="0.1" value="0">
-    </div>
-
-    <label class="campo">✂️ Recorte — inicio (segundos)</label>
-    <div class="recorte-fila">
-      <input id="trimStartRange" type="range" min="0" max="0" step="0.1" value="0">
-      <input id="trimStartNum" type="number" min="0" step="0.1" value="0">
-    </div>
-    <label class="campo">✂️ Recorte — fin (segundos)</label>
-    <div class="recorte-fila">
-      <input id="trimEndRange" type="range" min="0" max="0" step="0.1" value="0">
-      <input id="trimEndNum" type="number" min="0" step="0.1" value="0">
-    </div>
-    <div class="estado" id="clipDurLabel"></div>
-    <button id="playSegmentBtn" class="btn-sec" type="button">▶️ Ver solo el recorte</button>
-
-    <label class="campo">Formato</label>
-    <div class="chips" id="phFormat">
-      <button type="button" class="chip activa" data-v="vertical">📱 Vertical 9:16</button>
-      <button type="button" class="chip" data-v="blur">🌫️ Vertical con fondo borroso</button>
-      <button type="button" class="chip" data-v="cuadrado">⬛ Cuadrado 1:1</button>
-      <button type="button" class="chip" data-v="original">🖥️ Original</button>
-    </div>
-
-    <label class="campo" for="textInput">Título / subtítulo en el clip</label>
-    <input id="textInput" type="text" maxlength="80" placeholder="Escribe el texto que llevará el clip" autocomplete="off">
-    <label class="campo">Posición del texto</label>
-    <div class="chips" id="textPos">
-      <button type="button" class="chip" data-v="top">⬆️ Arriba</button>
-      <button type="button" class="chip activa" data-v="bottom">⬇️ Abajo</button>
-    </div>
-    <label class="campo">Tamaño del texto</label>
-    <div class="chips" id="textSize">
-      <button type="button" class="chip" data-v="s">Pequeño</button>
-      <button type="button" class="chip activa" data-v="m">Mediano</button>
-      <button type="button" class="chip" data-v="l">Grande</button>
-    </div>
-    <label class="campo">Color del texto</label>
-    <div class="chips" id="textColor">
-      <button type="button" class="swatch activa" data-v="white" style="background:#ffffff" aria-label="Blanco"></button>
-      <button type="button" class="swatch" data-v="yellow" style="background:#ffd400" aria-label="Amarillo"></button>
-      <button type="button" class="swatch" data-v="#ff3333" style="background:#ff2222" aria-label="Rojo"></button>
-      <button type="button" class="swatch" data-v="black" style="background:#000000" aria-label="Negro"></button>
+  <div id="editorExtra" class="oculto">
+    <div class="tarjeta">
+      <div class="paso"><div class="num">2</div><div>
+        <h2>Recorta el pedazo</h2>
+        <p>Mueve los controles o escribe los segundos exactos.</p>
+      </div></div>
+      <div class="linea-tiempo" aria-hidden="true"><div class="sel" id="trimSel"></div></div>
+      <label class="campo" for="trimStartRange">Inicio (segundos)</label>
+      <div class="recorte-fila">
+        <input id="trimStartRange" type="range" min="0" max="0" step="0.1" value="0">
+        <input id="trimStartNum" type="number" min="0" step="0.1" value="0" aria-label="Inicio en segundos">
+      </div>
+      <label class="campo" for="trimEndRange">Fin (segundos)</label>
+      <div class="recorte-fila">
+        <input id="trimEndRange" type="range" min="0" max="0" step="0.1" value="0">
+        <input id="trimEndNum" type="number" min="0" step="0.1" value="0" aria-label="Fin en segundos">
+      </div>
+      <div class="dur-clip" id="clipDurLabel"></div>
+      <button id="playSegmentBtn" class="btn-sec" type="button">▶ Ver solo el recorte</button>
     </div>
 
-    <label class="campo">Velocidad</label>
-    <div class="chips" id="speedChips">
-      <button type="button" class="chip" data-v="0.5">0.5x</button>
-      <button type="button" class="chip activa" data-v="1">1x</button>
-      <button type="button" class="chip" data-v="1.5">1.5x</button>
-      <button type="button" class="chip" data-v="2">2x</button>
-    </div>
+    <div class="tarjeta">
+      <div class="paso"><div class="num">3</div><div>
+        <h2>Formato, título y velocidad</h2>
+        <p>La vista previa de arriba muestra cómo quedará.</p>
+      </div></div>
+      <label class="campo">Formato del clip</label>
+      <div class="formatos cuatro" id="phFormat" role="radiogroup" aria-label="Formato del clip">
+        <button type="button" class="fcard activa" data-v="vertical"><span class="silueta sil-v"></span><span class="fn">Vertical</span><span class="fd">9:16 · TikTok, Reels</span></button>
+        <button type="button" class="fcard" data-v="blur"><span class="silueta sil-b"></span><span class="fn">Vertical borroso</span><span class="fd">9:16 · fondo difuminado</span></button>
+        <button type="button" class="fcard" data-v="cuadrado"><span class="silueta sil-c"></span><span class="fn">Cuadrado</span><span class="fd">1:1 · Feed</span></button>
+        <button type="button" class="fcard" data-v="original"><span class="silueta sil-o"></span><span class="fn">Original</span><span class="fd">Como el video</span></button>
+      </div>
 
-    <button id="exportBtn" class="btn-grande" type="button">🎬 EXPORTAR CLIP MP4</button>
-    <div class="progreso" id="expProgWrap"><div id="expProgBar"></div></div>
-    <div class="estado" id="expStatus"></div>
-    <div class="error" id="expError"></div>
+      <label class="campo" for="textInput">Título / subtítulo en el clip</label>
+      <input id="textInput" type="text" maxlength="80" placeholder="Escribe el texto que llevará el clip" autocomplete="off">
+      <div class="fila">
+        <div>
+          <label class="campo">Posición</label>
+          <div class="chips" id="textPos">
+            <button type="button" class="chip" data-v="top">⬆ Arriba</button>
+            <button type="button" class="chip activa" data-v="bottom">⬇ Abajo</button>
+          </div>
+        </div>
+        <div>
+          <label class="campo">Tamaño</label>
+          <div class="chips" id="textSize">
+            <button type="button" class="chip" data-v="s">Pequeño</button>
+            <button type="button" class="chip activa" data-v="m">Mediano</button>
+            <button type="button" class="chip" data-v="l">Grande</button>
+          </div>
+        </div>
+      </div>
+      <label class="campo">Color del texto</label>
+      <div class="swatches" id="textColor">
+        <button type="button" class="swatch activa" data-v="white" style="background:#ffffff" aria-label="Texto blanco"></button>
+        <button type="button" class="swatch" data-v="yellow" style="background:#ffd400" aria-label="Texto amarillo"></button>
+        <button type="button" class="swatch" data-v="#ff3333" style="background:#ff2222" aria-label="Texto rojo"></button>
+        <button type="button" class="swatch" data-v="black" style="background:#000000" aria-label="Texto negro"></button>
+      </div>
 
-    <div class="resultado" id="expResult">
-      <video id="resVideo" controls playsinline></video>
-      <div class="info" id="resInfo"></div>
-      <a id="resDownload" class="descarga" download="clip-studio.mp4">⬇️ DESCARGAR CLIP</a>
-      <button id="resShare" class="btn-sec oculto" type="button">📤 Compartir clip</button>
+      <label class="campo">Velocidad</label>
+      <div class="chips" id="speedChips">
+        <button type="button" class="chip" data-v="0.5">0.5x</button>
+        <button type="button" class="chip activa" data-v="1">1x</button>
+        <button type="button" class="chip" data-v="1.5">1.5x</button>
+        <button type="button" class="chip" data-v="2">2x</button>
+      </div>
+
+      <button id="exportBtn" class="btn-grande" type="button"><span class="spin"></span><span id="exportBtnTxt">🎬 EXPORTAR CLIP MP4</span></button>
+      <div class="progreso-zona" id="expProgZona">
+        <div class="barra"><div id="expProgBar"></div></div>
+        <div class="estado" id="expStatus" role="status"></div>
+      </div>
+      <div class="error" id="expError" role="alert"></div>
+
+      <div class="resultado" id="expResult">
+        <div class="cab"><span class="check">✓</span> ¡Tu clip está listo!</div>
+        <video id="resVideo" controls playsinline></video>
+        <div class="info" id="resInfo"></div>
+        <a id="resDownload" class="descarga" download="clip-studio.mp4">⬇ DESCARGAR CLIP</a>
+        <button id="resShare" class="btn-sec oculto" type="button">📤 Compartir clip</button>
+      </div>
     </div>
   </div>
 </section>
 
-<footer><b>CLIP STUDIO AI PRO</b> · LM Produce 🇩🇴</footer>
+<!-- ============ HISTORIAL ============ -->
+<section class="tarjeta historial" aria-label="Historial de clips">
+  <div class="cab-h">
+    <h2>🎞 Mis clips recientes</h2>
+    <button id="histClear" class="btn-limpiar oculto" type="button">Limpiar</button>
+  </div>
+  <div id="histList"></div>
+</section>
+
+<footer><b>CLIP STUDIO AI PRO</b><br>LM Produce 🇩🇴 · Hecho para creadores</footer>
+</div>
+<div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
@@ -222,6 +491,13 @@ const API_BASE = "";
 
 const $ = id => document.getElementById(id);
 const fmtT = s => { s = Math.max(0, s || 0); const m = Math.floor(s / 60), ss = (s % 60).toFixed(1).padStart(4, '0'); return m + ':' + ss; };
+const FMT_NOMBRE = { vertical:'9:16', blur:'9:16', cuadrado:'1:1', original:'ORIGINAL' };
+
+let toastTimer = null;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('ver');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('ver'), 3200);
+}
 
 function parseTiempo(txt) {
   if (txt === null || txt === undefined) return null;
@@ -241,10 +517,42 @@ function grupoChips(id, alCambiar) {
   return () => cont.querySelector('.activa').dataset.v;
 }
 
+/* ---------- Historial de clips (localStorage) ---------- */
+const HIST_KEY = 'clipstudio_historial_v1';
+function leerHistorial() { try { return JSON.parse(localStorage.getItem(HIST_KEY)) || []; } catch (e) { return []; } }
+function guardarEnHistorial(item) {
+  const h = leerHistorial();
+  h.unshift({ titulo: item.titulo || 'Clip sin título', formato: item.formato, fuente: item.fuente, fecha: Date.now() });
+  try { localStorage.setItem(HIST_KEY, JSON.stringify(h.slice(0, 12))); } catch (e) {}
+  pintarHistorial();
+}
+function pintarHistorial() {
+  const h = leerHistorial(), lista = $('histList');
+  $('histClear').classList.toggle('oculto', h.length === 0);
+  if (!h.length) {
+    lista.innerHTML = '<div class="hist-vacio"><span class="ic">🎬</span>Todavía no has sacado clips.<br>Tu primer clip aparecerá aquí.</div>';
+    return;
+  }
+  lista.innerHTML = h.map(it => {
+    const f = new Date(it.fecha);
+    const cuando = f.toLocaleDateString('es-DO', { day:'numeric', month:'short' }) + ' · ' +
+                   f.toLocaleTimeString('es-DO', { hour:'numeric', minute:'2-digit' });
+    const tit = String(it.titulo).replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+    return '<div class="hist-item"><div class="thumb">▶</div><div class="datos">' +
+      '<div class="tit">' + tit + '</div>' +
+      '<div class="meta">' + (it.fuente === 'enlace' ? '🔗 Desde enlace' : '📱 Desde mi teléfono') + ' · ' + cuando + '</div></div>' +
+      '<span class="fmt">' + (FMT_NOMBRE[it.formato] || it.formato) + '</span></div>';
+  }).join('');
+}
+$('histClear').onclick = () => { try { localStorage.removeItem(HIST_KEY); } catch (e) {} pintarHistorial(); toast('Historial limpiado'); };
+pintarHistorial();
+
 /* ---------- Pestañas ---------- */
 function mostrarTab(enlace) {
   $('tabEnlace').classList.toggle('activa', enlace);
   $('tabTelefono').classList.toggle('activa', !enlace);
+  $('tabEnlace').setAttribute('aria-selected', enlace);
+  $('tabTelefono').setAttribute('aria-selected', !enlace);
   $('secEnlace').classList.toggle('oculto', !enlace);
   $('secTelefono').classList.toggle('oculto', enlace);
 }
@@ -255,15 +563,92 @@ $('tabTelefono').onclick = () => mostrarTab(false);
    PESTAÑA 1 — PEGAR ENLACE (cliente del motor)
    Contrato: POST {API_BASE}/jobs {url,start,end,title,format} -> {jobId}
              GET  {API_BASE}/jobs/{jobId} -> {status,progress,downloadUrl,error}
+   (titlePos/titleColor/titleSize viajan como extras de estilo.)
    ================================================================ */
-const lkFormato = grupoChips('lkFormat', () => {});
-let lkPoll = null, lkBlobUrl = null;
+const lkFormato = grupoChips('lkFormat', actualizarPreviaTitulo);
+const lkPos = grupoChips('lkPos', actualizarPreviaTitulo);
+const lkTam = grupoChips('lkSize', actualizarPreviaTitulo);
+const lkColor = grupoChips('lkColor', actualizarPreviaTitulo);
+let lkPoll = null;
+
+function actualizarPreviaTitulo() {
+  const txt = $('lkTitle').value.trim();
+  const prev = $('lkPrevTexto');
+  prev.textContent = txt || 'TU TÍTULO AQUÍ';
+  prev.style.opacity = txt ? '1' : '.55';
+  prev.style.top = lkPos() === 'top' ? '5%' : 'auto';
+  prev.style.bottom = lkPos() === 'bottom' ? '5%' : 'auto';
+  prev.style.fontSize = { s:'11cqw', m:'15cqw', l:'20cqw' }[lkTam()];
+  prev.style.color = lkColor();
+  $('lkMarco').style.aspectRatio = { vertical:'9/16', cuadrado:'1/1', original:'16/10' }[lkFormato()];
+}
+$('lkTitle').addEventListener('input', actualizarPreviaTitulo);
+actualizarPreviaTitulo();
+
+/* Detección de YouTube + miniatura */
+function idYouTube(url) {
+  const m = String(url).match(/(?:youtube\.com\/(?:watch\?[^#]*v=|live\/|shorts\/|embed\/|v\/)|youtu\.be\/)([\w-]{6,})/i);
+  return m ? m[1] : null;
+}
+function revisarEnlace() {
+  const id = idYouTube($('lkUrl').value.trim());
+  if (id) {
+    $('lkThumbImg').src = 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg';
+    $('lkVideoId').textContent = id;
+    $('lkThumb').style.display = 'block';
+  } else {
+    $('lkThumb').style.display = 'none';
+  }
+}
+$('lkUrl').addEventListener('input', revisarEnlace);
+$('lkPaste').onclick = async () => {
+  try {
+    const txt = await navigator.clipboard.readText();
+    if (txt && txt.trim()) { $('lkUrl').value = txt.trim(); revisarEnlace(); toast('📋 Enlace pegado'); }
+    else toast('El portapapeles está vacío. Copia el enlace primero.');
+  } catch (e) {
+    $('lkUrl').focus();
+    toast('Mantén presionado el campo y toca «Pegar».');
+  }
+};
+
+/* Duración rápida */
+$('lkDurChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-dur]'); if (!b) return;
+  const yaActiva = b.classList.contains('activa');
+  $('lkDurChips').querySelectorAll('[data-dur]').forEach(x => x.classList.remove('activa'));
+  if (yaActiva) { $('lkDur').value = ''; return; }
+  b.classList.add('activa');
+  $('lkDur').value = b.dataset.dur;
+  $('lkEnd').value = '';
+});
+$('lkEnd').addEventListener('input', () => {
+  if ($('lkEnd').value.trim()) {
+    $('lkDur').value = '';
+    $('lkDurChips').querySelectorAll('[data-dur]').forEach(x => x.classList.remove('activa'));
+  }
+});
 
 function lkError(msg) { const e = $('lkError'); e.textContent = msg; e.style.display = msg ? 'block' : 'none'; }
-function lkEstado(msg, pct) {
+function lkEstado(msg, pct, paso) {
+  const zona = $('lkProgZona');
+  if (!msg && (pct === null || pct === undefined)) { zona.style.display = 'none'; return; }
+  zona.style.display = 'block';
   $('lkStatus').textContent = msg || '';
-  $('lkProgWrap').style.display = (pct === null || pct === undefined) ? 'none' : 'block';
-  if (pct !== null && pct !== undefined) $('lkProgBar').style.width = Math.max(0, Math.min(100, pct)) + '%';
+  $('lkProgBar').style.width = Math.max(0, Math.min(100, pct || 0)) + '%';
+  const orden = ['descargando', 'editando', 'listo'];
+  const idx = paso ? orden.indexOf(paso) : -1;
+  $('lkPasos').style.display = idx >= 0 ? 'flex' : 'none';
+  document.querySelectorAll('#lkPasos .pp').forEach((el, i) => {
+    el.classList.toggle('activo', i === idx);
+    el.classList.toggle('hecho', idx >= 0 && i < idx);
+  });
+  $('lkRelleno').style.width = idx >= 0 ? (idx * 34) + '%' : '0%';
+}
+function lkCargando(si) {
+  $('lkBtn').disabled = si;
+  $('lkBtn').classList.toggle('cargando', si);
+  $('lkBtnTxt').textContent = si ? 'SACANDO TU CLIP…' : '✂ SACAR CLIP';
 }
 
 $('lkBtn').onclick = async () => {
@@ -278,58 +663,62 @@ $('lkBtn').onclick = async () => {
 
   if (!/^https?:\/\/.+/i.test(url)) return lkError('Pega un enlace válido del video o del LIVE (debe empezar con https://).');
   if (isNaN(start) || start < 0) return lkError('El tiempo «Desde» no se entiende. Escríbelo como minutos:segundos, ej. 1:30.');
-  if (end === null || isNaN(end)) return lkError('Pon el tiempo «Hasta» (ej. 2:00) o la duración del clip en segundos.');
+  if (end === null || isNaN(end)) return lkError('Pon el tiempo «Hasta» (ej. 2:00) o toca una duración rápida (15 s, 30 s, 60 s).');
   if (end <= start) return lkError('El tiempo «Hasta» debe ser mayor que «Desde».');
   if (end - start > 600) return lkError('El clip no puede pasar de 10 minutos. Recorta el pedazo e inténtalo otra vez.');
 
   if (!API_BASE) {
-    lkEstado('🔌 Motor en conexión: el programa que descarga y edita desde enlaces todavía se está conectando. Tu clip NO se ha creado todavía. Mientras tanto, la pestaña «📱 Desde mi teléfono» sí funciona completa.', null);
+    lkEstado('🔌 Motor en conexión: el programa que descarga y edita desde enlaces todavía se está conectando. Tu clip NO se ha creado todavía. Mientras tanto, la pestaña «📱 Desde mi teléfono» sí funciona completa.', 0, null);
     return;
   }
 
-  const btn = $('lkBtn'); btn.disabled = true;
-  lkEstado('Enviando el enlace al motor…', 2);
+  lkCargando(true);
+  lkEstado('Enviando el enlace al motor…', 2, 'descargando');
   try {
     const r = await fetch(API_BASE.replace(/\/$/, '') + '/jobs', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url, start, end, title, format })
+      body: JSON.stringify({ url, start, end, title, format,
+        titlePos: lkPos(), titleColor: lkColor(), titleSize: lkTam() })
     });
     const data = await r.json().catch(() => ({}));
     if (!r.ok || !data.jobId) throw new Error(data.error || ('El motor respondió con error ' + r.status));
-    lkEstado('Motor trabajando: descargando solo tu pedazo…', 5);
+    lkEstado('Motor trabajando: descargando solo tu pedazo…', 5, 'descargando');
     clearInterval(lkPoll);
-    lkPoll = setInterval(() => lkConsultar(data.jobId), 2000);
-    lkConsultar(data.jobId);
+    lkPoll = setInterval(() => lkConsultar(data.jobId, title, format), 2000);
+    lkConsultar(data.jobId, title, format);
   } catch (err) {
-    btn.disabled = false;
+    lkCargando(false);
     lkEstado('', null);
     lkError('No se pudo conectar con el motor: ' + err.message);
   }
 };
 
-async function lkConsultar(jobId) {
+async function lkConsultar(jobId, title, format) {
   try {
     const r = await fetch(API_BASE.replace(/\/$/, '') + '/jobs/' + encodeURIComponent(jobId));
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.error || ('Error ' + r.status));
     if (d.status === 'error') {
-      clearInterval(lkPoll); $('lkBtn').disabled = false; lkEstado('', null);
+      clearInterval(lkPoll); lkCargando(false); lkEstado('', null);
       return lkError('El motor no pudo sacar el clip: ' + (d.error || 'error desconocido'));
     }
     if (d.status === 'listo' && d.downloadUrl) {
-      clearInterval(lkPoll); $('lkBtn').disabled = false;
+      clearInterval(lkPoll); lkCargando(false);
       const full = /^https?:\/\//i.test(d.downloadUrl) ? d.downloadUrl : API_BASE.replace(/\/$/, '') + d.downloadUrl;
-      lkEstado('✅ ¡Clip listo! Descárgalo o compártelo.', 100);
+      lkEstado('✅ ¡Clip listo! Descárgalo o compártelo.', 100, 'listo');
       $('lkResultVideo').src = full;
       $('lkDownload').href = full;
       $('lkResult').style.display = 'block';
       prepararCompartir(full, $('lkShare'));
+      guardarEnHistorial({ titulo: title, formato: format, fuente: 'enlace' });
+      toast('🎬 ¡Clip listo!');
       return;
     }
     const pct = typeof d.progress === 'number' ? d.progress : 10;
-    lkEstado(d.status === 'editando' ? '✂️ Editando: formato y título…' : '⬇️ Descargando solo tu pedazo del video…', pct);
+    if (d.status === 'editando') lkEstado('✂ Editando: formato y título…', pct, 'editando');
+    else lkEstado('⬇ Descargando solo tu pedazo del video…', pct, 'descargando');
   } catch (err) {
-    clearInterval(lkPoll); $('lkBtn').disabled = false; lkEstado('', null);
+    clearInterval(lkPoll); lkCargando(false); lkEstado('', null);
     lkError('Se perdió la conexión con el motor: ' + err.message);
   }
 }
@@ -369,13 +758,16 @@ $('fileInput').addEventListener('change', e => {
   mainV.src = ph.url; bgV.src = ph.url;
   $('expResult').style.display = 'none'; expError('');
   expEstado('Video cargado: ' + f.name, null);
+  toast('🎬 Video cargado');
 });
 mainV.addEventListener('loadedmetadata', () => {
   ph.dur = mainV.duration; ph.vw = mainV.videoWidth; ph.vh = mainV.videoHeight;
   $('editor').classList.remove('oculto');
+  $('editorExtra').classList.remove('oculto');
   $('dropZone').querySelector('.t').textContent = '🎬 ' + (ph.file ? ph.file.name : 'Video');
   $('dropZone').querySelector('.s').textContent = 'Toca para cambiar de video · ' + ph.vw + '×' + ph.vh + ' · ' + ph.dur.toFixed(1) + ' s';
   for (const id of ['seekRange','trimStartRange','trimEndRange']) { $(id).max = ph.dur; }
+  $('timeLabel').textContent = fmtT(0) + ' / ' + fmtT(ph.dur);
   ponerRecorte(0, ph.dur);
   actualizarPreview();
 });
@@ -395,8 +787,8 @@ function actualizarPreview() {
   ov.style.fontSize = { s:'6cqw', m:'8.5cqw', l:'11.5cqw' }[phTam()];
   ov.style.color = phColor();
 }
-function reproducir() { bgV.currentTime = mainV.currentTime; mainV.play(); bgV.play().catch(()=>{}); $('playBtn').textContent = '⏸️'; }
-function pausar() { mainV.pause(); bgV.pause(); $('playBtn').textContent = '▶️'; }
+function reproducir() { bgV.currentTime = mainV.currentTime; mainV.play(); bgV.play().catch(()=>{}); $('playBtn').textContent = '⏸'; }
+function pausar() { mainV.pause(); bgV.pause(); $('playBtn').textContent = '▶'; }
 $('playBtn').onclick = () => { ph.segmentStop = false; mainV.paused ? reproducir() : pausar(); };
 mainV.addEventListener('timeupdate', () => {
   $('timeLabel').textContent = fmtT(mainV.currentTime) + ' / ' + fmtT(ph.dur);
@@ -404,7 +796,7 @@ mainV.addEventListener('timeupdate', () => {
   if (ph.segmentStop && mainV.currentTime >= parseFloat($('trimEndNum').value)) { pausar(); ph.segmentStop = false; }
   if (bgV.style.display === 'block' && Math.abs(bgV.currentTime - mainV.currentTime) > 0.35) bgV.currentTime = mainV.currentTime;
 });
-mainV.addEventListener('pause', () => { $('playBtn').textContent = '▶️'; bgV.pause(); });
+mainV.addEventListener('pause', () => { $('playBtn').textContent = '▶'; bgV.pause(); });
 $('seekRange').addEventListener('input', e => { mainV.currentTime = parseFloat(e.target.value); bgV.currentTime = mainV.currentTime; });
 
 function ponerRecorte(ini, fin) {
@@ -412,7 +804,11 @@ function ponerRecorte(ini, fin) {
   fin = Math.max(ini + 0.2, Math.min(fin, ph.dur));
   $('trimStartRange').value = ini; $('trimStartNum').value = ini.toFixed(1);
   $('trimEndRange').value = fin; $('trimEndNum').value = fin.toFixed(1);
-  $('clipDurLabel').textContent = '✂️ Tu clip: de ' + fmtT(ini) + ' a ' + fmtT(fin) + ' · dura ' + (fin - ini).toFixed(1) + ' s';
+  $('clipDurLabel').innerHTML = '✂ Tu clip: de <b>' + fmtT(ini) + '</b> a <b>' + fmtT(fin) + '</b> · dura <b>' + (fin - ini).toFixed(1) + ' s</b>';
+  if (ph.dur > 0) {
+    $('trimSel').style.left = (ini / ph.dur * 100) + '%';
+    $('trimSel').style.width = ((fin - ini) / ph.dur * 100) + '%';
+  }
 }
 $('trimStartRange').addEventListener('input', e => ponerRecorte(parseFloat(e.target.value), parseFloat($('trimEndNum').value)));
 $('trimEndRange').addEventListener('input', e => ponerRecorte(parseFloat($('trimStartNum').value), parseFloat(e.target.value)));
@@ -424,9 +820,11 @@ $('playSegmentBtn').onclick = () => { mainV.currentTime = parseFloat($('trimStar
 let ffmpeg = null;
 function expError(msg) { const e = $('expError'); e.textContent = msg; e.style.display = msg ? 'block' : 'none'; }
 function expEstado(msg, pct) {
+  const zona = $('expProgZona');
+  if (!msg && (pct === null || pct === undefined)) { zona.style.display = 'none'; return; }
+  zona.style.display = 'block';
   $('expStatus').textContent = msg || '';
-  $('expProgWrap').style.display = (pct === null || pct === undefined) ? 'none' : 'block';
-  if (pct !== null && pct !== undefined) $('expProgBar').style.width = Math.max(0, Math.min(100, pct)) + '%';
+  $('expProgBar').style.width = Math.max(0, Math.min(100, pct || 0)) + '%';
 }
 async function cargarMotor() {
   if (ffmpeg) return ffmpeg;
@@ -456,9 +854,12 @@ $('exportBtn').onclick = async () => {
   const ini = parseFloat($('trimStartNum').value), fin = parseFloat($('trimEndNum').value);
   const durClip = fin - ini, vel = parseFloat(phVel()), formato = phFormato();
   const texto = $('textInput').value.trim();
-  ph.exportando = true; $('exportBtn').disabled = true; pausar();
+  ph.exportando = true;
+  $('exportBtn').disabled = true; $('exportBtn').classList.add('cargando');
+  $('exportBtnTxt').textContent = 'EXPORTANDO…';
+  pausar();
   try {
-    expEstado('⚙️ Cargando el motor de edición (solo la primera vez, puede tardar un poco)…', 3);
+    expEstado('⚙ Cargando el motor de edición (solo la primera vez, puede tardar un poco)…', 3);
     const ff = await cargarMotor();
     const { fetchFile } = window.FFmpegUtil;
     const ext = (ph.file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4';
@@ -509,17 +910,21 @@ $('exportBtn').onclick = async () => {
     const url = URL.createObjectURL(blob);
     $('resVideo').src = url;
     $('resDownload').href = url;
-    $('resInfo').textContent = '✅ Clip listo: ' + outW + '×' + outH + ' · ' + (durClip / vel).toFixed(1) + ' s · ' + (blob.size / 1048576).toFixed(1) + ' MB';
+    $('resInfo').textContent = outW + '×' + outH + ' · ' + (durClip / vel).toFixed(1) + ' s · ' + (blob.size / 1048576).toFixed(1) + ' MB · MP4';
     $('expResult').style.display = 'block';
     expEstado('✅ ¡Clip exportado! Descárgalo o compártelo.', 100);
     prepararCompartir(url, $('resShare'));
+    guardarEnHistorial({ titulo: texto || ph.file.name, formato, fuente: 'telefono' });
+    toast('🎬 ¡Clip listo!');
     window.__ultimaExportacion = { bytes: blob.size, ancho: outW, alto: outH, duracion: durClip / vel, motor: window.__motor };
     for (const f of [entrada, 'salida.mp4', 'fuente.ttf', 'texto.txt']) { try { await ff.deleteFile(f); } catch (e) {} }
   } catch (err) {
     expEstado('', null);
     expError('⚠️ ' + err.message);
   } finally {
-    ph.exportando = false; $('exportBtn').disabled = false;
+    ph.exportando = false;
+    $('exportBtn').disabled = false; $('exportBtn').classList.remove('cargando');
+    $('exportBtnTxt').textContent = '🎬 EXPORTAR CLIP MP4';
   }
 };
 </script>
